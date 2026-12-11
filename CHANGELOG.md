@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.3.3
+
+- Ventana principal más transparente en Liquid Glass: el velo sobre el material del sistema bajó de 10 % a 4 % en modo claro y de 14 % a 6 % en oscuro.
+
 ## 1.3.2
 
 - Al apuntar el botón de desinstalar, la cruz ahora se ve blanca sobre el círculo rojo (antes quedaba roja sobre rojo y desaparecía).
