@@ -2,8 +2,10 @@
 #   - Mac Apple Silicon:  Plugin-Uninstaller-<versión>-mac-apple-silicon.dmg
 #   - Mac Intel:          Plugin-Uninstaller-<versión>-mac-intel.dmg
 #   - Windows (beta):     Plugin-Uninstaller-Setup-<versión>.exe
-# Corre con cada cambio en main (arma y prueba), a mano desde Actions, o al subir una etiqueta v1.3.0, v1.4.0…
-# Con etiqueta, además publica los archivos en Releases con nombres fijos para los links del README.
+# Corre con cada cambio en main y a mano desde Actions: arma y prueba los tres instaladores.
+# Publicar una versión: subir "version" en package.json y anotar los cambios en CHANGELOG.md.
+# Si en main hay una versión que todavía no tiene Release, crea la etiqueta v<versión> y el Release
+# con los instaladores (nombres fijos para los links del README). También publica al subir una etiqueta v*.
 name: Instaladores
 
 on:
@@ -15,6 +17,11 @@ on:
 
 permissions:
   contents: write
+
+# Un cambio nuevo en main cancela la compilación anterior que todavía no terminó
+concurrency:
+  group: instaladores-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pruebas:
@@ -84,26 +91,42 @@ jobs:
           if-no-files-found: error
 
   publicar:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push'
     needs: [mac, windows]
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          path: src
+      - name: ¿Hay una versión nueva para publicar?
+        id: version
+        run: |
+          V=$(node -p "require('./src/package.json').version")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La versión $V ya está publicada: no hay nada que hacer."
+            echo "publicar=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "Versión nueva: $V"
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/download-artifact@v6
+        if: steps.version.outputs.publicar == 'si'
         with:
           path: out
           merge-multiple: true
       - name: Nombres fijos para los links de descarga del README
+        if: steps.version.outputs.publicar == 'si'
         run: |
           cp out/*-mac-apple-silicon.dmg out/Plugin-Uninstaller-Mac-Apple-Silicon.dmg
           cp out/*-mac-intel.dmg out/Plugin-Uninstaller-Mac-Intel.dmg
           cp out/Plugin-Uninstaller-Setup-*.exe out/Plugin-Uninstaller-Windows.exe
-      - uses: actions/checkout@v5
-        with:
-          path: src
       - name: Notas de la versión (desde CHANGELOG.md)
+        if: steps.version.outputs.publicar == 'si'
         run: |
-          V="${GITHUB_REF_NAME#v}"
-          echo "NOMBRE=Plugin Uninstaller $V" >> "$GITHUB_ENV"
+          V="${{ steps.version.outputs.v }}"
           {
             echo "## Descargar"
             echo
@@ -119,9 +142,13 @@ jobs:
           } > notes.md
           cat notes.md
       - uses: softprops/action-gh-release@v2
+        if: steps.version.outputs.publicar == 'si'
         with:
-          name: ${{ env.NOMBRE }}
+          tag_name: v${{ steps.version.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          name: Plugin Uninstaller ${{ steps.version.outputs.v }}
           body_path: notes.md
+          make_latest: true
           files: |
             out/Plugin-Uninstaller-Mac-Apple-Silicon.dmg
             out/Plugin-Uninstaller-Mac-Intel.dmg

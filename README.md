@@ -78,7 +78,7 @@ npm start          # abre la app
 npm test           # pruebas
 ```
 
-Cada cambio en `main` se compila y prueba en GitHub Actions. Al subir una etiqueta (`git tag v1.4.0 && git push --tags`) se publica un Release con los instaladores. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Cada cambio en `main` se compila y prueba en GitHub Actions. Para publicar una versión, subí `version` en `package.json` y anotá los cambios en `CHANGELOG.md`: al llegar a `main`, se crea sola la etiqueta `v<versión>` y el Release con los instaladores. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ```
 src/main/         proceso principal: escaneo, rastros, papelera, permisos, menú
