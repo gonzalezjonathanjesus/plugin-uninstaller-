@@ -107,7 +107,7 @@ function buildMenu(theme = 'glass') {
         { label: 'Tema Clásico', type: 'radio', checked: theme === 'classic', click: () => sendMenu('theme', 'classic') },
         ...(isMac ? [
           { type: 'separator' },
-          { label: 'Olvidar contraseña guardada', click: () => { require('./touchid').clear(); forgetPassword(); } },
+          { label: 'Olvidar contraseña guardada', click: async () => { await require('./touchid').clear(); forgetPassword(); } },
         ] : []),
         { type: 'separator' },
         { role: 'togglefullscreen' },
@@ -169,7 +169,7 @@ function askPasswordFrom(webContents) {
   let last = null; // { password, fromTouch }
   let triedTouch = false;
   const ask = async (hint) => {
-    if (touch && !hint && !triedTouch && touch.hasStored()) {
+    if (touch && !hint && !triedTouch && touch.available() && (await touch.hasStored())) {
       triedTouch = true;
       const pw = await touch.unlock();
       if (pw) { last = { password: pw, fromTouch: true }; return pw; }
@@ -178,10 +178,10 @@ function askPasswordFrom(webContents) {
     last = pw ? { password: pw, fromTouch: false } : null;
     return pw;
   };
-  ask.onResult = (pw, ok) => {
+  ask.onResult = async (pw, ok) => {
     if (!touch || !last || last.password !== pw) return;
-    if (last.fromTouch) { if (!ok) touch.clear(); return; } // la guardada ya no sirve
-    if (ok && touch.available()) touch.store(pw);
+    if (last.fromTouch) { if (!ok) await touch.clear(); return; } // la guardada ya no sirve
+    if (ok && touch.available()) await touch.store(pw);
   };
   return ask;
 }
@@ -253,6 +253,7 @@ if (selftestArg) {
   });
 } else app.whenReady().then(() => {
   nativeTheme.themeSource = 'system';
+  if (isMac) require('./touchid').removeLegacy();
   buildMenu();
   createWindow();
   if (isMac) systemPreferences.subscribeNotification('AppleColorPreferencesChangedNotification', sendAccent);

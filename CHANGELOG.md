@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.4.1
+
+- Arreglado: al desinstalar, macOS pedía dos veces la contraseña del Llavero antes de la huella. La contraseña guardada ahora se guarda con la herramienta `security` de macOS en lugar de safeStorage de Electron, que dependía de la firma de la app (distinta en cada versión) y disparaba esos avisos.
+- Se borra sola la credencial que había guardado la 1.4.0.
+
 ## 1.4.0
 
 - **Touch ID y una sola vez por sesión.** La primera vez escribís la contraseña de la Mac; la app la comprueba y la guarda cifrada en el Llavero. Desde ahí, cada vez que abrís la app, la primera desinstalación pide Touch ID y el resto de la sesión no pide nada más.

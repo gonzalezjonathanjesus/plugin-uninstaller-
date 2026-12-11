@@ -97,7 +97,7 @@ async function ensureAdmin(askPassword) {
     if (pw == null) return 'cancelled';
     const r = await runWithInput(SUDO, ['-S', '-k', '-p', '', '/usr/bin/true'], pw + '\n');
     // Avisa si la contraseña sirvió (para guardarla con Touch ID o borrar una guardada vieja)
-    if (typeof askPassword.onResult === 'function') askPassword.onResult(pw, r.ok);
+    if (typeof askPassword.onResult === 'function') await askPassword.onResult(pw, r.ok);
     if (r.ok) {
       sessionPassword = pw; // queda en memoria: no se vuelve a pedir en esta sesión
       return 'sudo';

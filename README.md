@@ -50,7 +50,7 @@ Si aparece "Windows protegió tu PC": **Más información → Ejecutar de todas 
 
 Los plugins instalados para todo el sistema necesitan permiso de administrador para moverse a la Papelera.
 
-- **Mac con Touch ID:** la primera vez escribís la contraseña; la app la comprueba y la guarda cifrada en el Llavero de macOS. Desde ahí alcanza con la huella, una vez cada vez que abrís la app. Se borra en *Ver → Olvidar contraseña guardada*.
+- **Mac con Touch ID:** la primera vez escribís la contraseña; la app la comprueba y la guarda en el Llavero de macOS. Desde ahí alcanza con la huella, una vez cada vez que abrís la app. Se borra en *Ver → Olvidar contraseña guardada*. Tené en cuenta que otro programa que corra con tu usuario podría leerla del Llavero; si preferís no guardarla, usá esa opción y la app te la pedirá una vez por sesión.
 - **Mac sin Touch ID:** la contraseña se pide una vez y se recuerda solo en memoria hasta que cerrás la app.
 - **Windows:** aparece el aviso de Control de cuentas de usuario.
 
