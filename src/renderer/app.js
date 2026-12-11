@@ -404,6 +404,11 @@ new ResizeObserver(syncToolbarHeight).observe($('topbar'));
 new ResizeObserver(syncToolbarHeight).observe($('colHead'));
 syncToolbarHeight();
 
+/* Desenfocar el fondo mientras haya un panel abierto */
+const syncModalState = () => document.body.classList.toggle('has-modal',
+  !$('modal').classList.contains('hidden') || !$('pwModal').classList.contains('hidden'));
+['modal', 'pwModal'].forEach((id) => new MutationObserver(syncModalState).observe($(id), { attributes: true, attributeFilter: ['class'] }));
+
 /* ---------- Eventos ---------- */
 
 $('search').addEventListener('input', (e) => { state.query = e.target.value; render(); });

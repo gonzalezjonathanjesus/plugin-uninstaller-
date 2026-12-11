@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.3.1
+
+- Paneles más legibles: el vidrio del panel es un poco más opaco y, mientras está abierto, todo lo de atrás se desenfoca.
+- La versión del plugin muestra la versión visible ("1.7.1") en lugar del número de compilación ("67329") que traen algunos Audio Units.
+
 ## 1.3.0
 
 - **Transparencia real:** la ventana deja ver el escritorio a través del material del sistema, con un velo mínimo que sigue el modo claro u oscuro de la Mac.

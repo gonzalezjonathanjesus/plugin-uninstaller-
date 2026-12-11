@@ -35,7 +35,9 @@ async function readPluginMeta(item) {
     const info = await readPlist(path.join(item.path, 'Contents', 'Info.plist'));
     if (info && typeof info === 'object') {
       if (typeof info.CFBundleIdentifier === 'string') meta.bundleId = info.CFBundleIdentifier;
-      const v = info.CFBundleShortVersionString || info.CFBundleVersion;
+      // ShortVersionString es la versión visible ("1.7.1"); CFBundleVersion suele ser un número de compilación
+      const short = info.CFBundleShortVersionString;
+      const v = short != null && String(short).trim() ? short : info.CFBundleVersion;
       if (v != null) meta.version = String(v);
       const ac = Array.isArray(info.AudioComponents) ? info.AudioComponents[0] : null;
       if (ac && typeof ac.name === 'string' && ac.name.includes(':')) {

@@ -85,6 +85,12 @@ function pickVendor(items) {
   return '';
 }
 
+/** "1.7.1.5024" antes que "67329" (número de compilación, típico en el Info.plist de los AU). */
+function pickVersion(list) {
+  const withDots = list.find((i) => /\d+\.\d+/.test(i.version || ''));
+  return (withDots || list.find((i) => i.version) || {}).version || '';
+}
+
 function groupItems(items) {
   const map = new Map();
   for (const it of items) {
@@ -103,7 +109,7 @@ function groupItems(items) {
       name: list[0].name,
       vendor,
       vendorKey: normalize(vendor),
-      version: (list.find((i) => i.version) || {}).version || '',
+      version: pickVersion(list),
       formats,
       scopes: [...new Set(list.map((i) => i.scope))],
       size: list.reduce((s, i) => s + i.size, 0),
