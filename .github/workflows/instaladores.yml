@@ -1,0 +1,128 @@
+# Arma los instaladores de Plugin Uninstaller en las máquinas de GitHub (no hace falta tener una Mac):
+#   - Mac Apple Silicon:  Plugin-Uninstaller-<versión>-mac-apple-silicon.dmg
+#   - Mac Intel:          Plugin-Uninstaller-<versión>-mac-intel.dmg
+#   - Windows (beta):     Plugin-Uninstaller-Setup-<versión>.exe
+# Corre con cada cambio en main (arma y prueba), a mano desde Actions, o al subir una etiqueta v1.3.0, v1.4.0…
+# Con etiqueta, además publica los archivos en Releases con nombres fijos para los links del README.
+name: Instaladores
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]          # en main solo arma y prueba (quedan en Artifacts); con etiqueta, publica
+    paths-ignore: ["**.md", "docs/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm test
+
+  mac:
+    needs: pruebas
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15          # Apple Silicon (M1, M2, M3…)
+            arch: arm64
+            name: Plugin-Uninstaller-Mac-Apple-Silicon
+          - runner: macos-15-intel    # Mac con procesador Intel
+            arch: x64
+            name: Plugin-Uninstaller-Mac-Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilar, firmar (ad-hoc), probar y armar el .dmg
+        run: bash installer/build-mac.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  windows:
+    needs: pruebas
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilar
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Probar que el programa arranca
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'selftest.json'
+          $p = Start-Process -FilePath 'dist\win-unpacked\Plugin Uninstaller.exe' -ArgumentList "--selftest=$out" -Wait -PassThru
+          Get-Content $out
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Plugin-Uninstaller-Windows
+          path: dist/Plugin-Uninstaller-Setup-*.exe
+          if-no-files-found: error
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: out
+          merge-multiple: true
+      - name: Nombres fijos para los links de descarga del README
+        run: |
+          cp out/*-mac-apple-silicon.dmg out/Plugin-Uninstaller-Mac-Apple-Silicon.dmg
+          cp out/*-mac-intel.dmg out/Plugin-Uninstaller-Mac-Intel.dmg
+          cp out/Plugin-Uninstaller-Setup-*.exe out/Plugin-Uninstaller-Windows.exe
+      - uses: actions/checkout@v5
+        with:
+          path: src
+      - name: Notas de la versión (desde CHANGELOG.md)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "NOMBRE=Plugin Uninstaller $V" >> "$GITHUB_ENV"
+          {
+            echo "## Descargar"
+            echo
+            echo "- **Mac Apple Silicon (M1/M2/M3/M4):** \`Plugin-Uninstaller-Mac-Apple-Silicon.dmg\`"
+            echo "- **Mac Intel:** \`Plugin-Uninstaller-Mac-Intel.dmg\`"
+            echo "- **Windows 10/11 (beta):** \`Plugin-Uninstaller-Windows.exe\`. Si aparece \"Windows protegió tu PC\": *Más información → Ejecutar de todas formas*."
+            echo
+            echo "En Mac, arrastrá Plugin Uninstaller a Aplicaciones. La primera vez, abrilo desde *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*."
+            echo
+            echo "## Novedades"
+            echo
+            awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' src/CHANGELOG.md
+          } > notes.md
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ env.NOMBRE }}
+          body_path: notes.md
+          files: |
+            out/Plugin-Uninstaller-Mac-Apple-Silicon.dmg
+            out/Plugin-Uninstaller-Mac-Intel.dmg
+            out/Plugin-Uninstaller-Windows.exe

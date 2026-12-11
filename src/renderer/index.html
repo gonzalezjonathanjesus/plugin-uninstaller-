@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;" />
+  <title>Plugin Uninstaller</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <!-- Barra: título suelto (sin material) + grupos de controles flotantes -->
+  <header class="toolbar" id="topbar">
+    <div class="title-block">
+      <h1>Plugin Uninstaller</h1>
+      <p id="summary" class="muted">Escaneando…</p>
+    </div>
+    <div class="toolbar-controls">
+      <label class="capsule search" title="Buscar (⌘F)">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>
+        <input id="search" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false" aria-label="Buscar plugin o fabricante" />
+      </label>
+      <div id="formatFilters" class="capsule segmented" role="group" aria-label="Filtrar por formato"></div>
+      <button id="rescan" class="capsule icon-btn-round" title="Volver a escanear (⌘R)" aria-label="Volver a escanear">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.2 1.8v2.6H9.6"/></svg>
+      </button>
+      <button id="themeToggle" class="capsule icon-btn-round" aria-label="Cambiar tema">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2a5.6 5.6 0 0 0 0-11.2z" class="fill"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="col-head" id="colHead" role="row">
+    <div class="th sortable" data-sort="name" role="columnheader">Plugin</div>
+    <div class="th sortable" data-sort="vendor" role="columnheader">Fabricante</div>
+    <div class="th" role="columnheader">Formatos</div>
+    <div class="th sortable" data-sort="version" role="columnheader">Versión</div>
+    <div class="th sortable num" data-sort="size" role="columnheader">Tamaño</div>
+    <div class="th actions-col" role="columnheader"><span class="sr-only">Desinstalar</span></div>
+  </div>
+  <main id="main">
+    <div id="rows" class="rows" role="rowgroup"></div>
+    <div id="empty" class="empty hidden"></div>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet">
+      <header>
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" id="modalClose" aria-label="Cerrar">✕</button>
+      </header>
+      <div id="modalBody" class="sheet-body"></div>
+      <footer>
+        <p id="modalFooterInfo" class="muted"></p>
+        <div class="footer-buttons">
+          <button class="btn ghost" id="modalCancel">Cancelar</button>
+          <button class="btn danger" id="modalConfirm" disabled>Mover a la Papelera</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Contraseña (solo en Macs sin Touch ID; con Touch ID se usa el diálogo del sistema) -->
+  <div id="pwModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <form id="pwForm" class="sheet pw-sheet" autocomplete="off">
+      <div class="pw-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+      </div>
+      <h2 id="pwTitle">Permiso de administrador</h2>
+      <p class="pw-text">Para mover plugins del sistema a la Papelera.</p>
+      <input id="pwInput" type="password" placeholder="Contraseña de la Mac" autocomplete="current-password" aria-describedby="pwHint" />
+      <p id="pwHint" class="pw-hint" role="alert"></p>
+      <div class="pw-buttons">
+        <button type="button" class="btn ghost" id="pwCancel">Cancelar</button>
+        <button type="submit" class="btn primary" id="pwOk">Permitir</button>
+      </div>
+      <p class="pw-note">Se recuerda hasta que cierres la app.</p>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

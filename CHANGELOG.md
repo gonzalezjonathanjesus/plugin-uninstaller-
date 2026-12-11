@@ -1,0 +1,25 @@
+# Cambios
+
+## 1.3.0
+
+- **Transparencia real:** la ventana deja ver el escritorio a través del material del sistema, con un velo mínimo que sigue el modo claro u oscuro de la Mac.
+- **Color de acento de la Mac:** filtros, botones principales, selección y foco usan el acento elegido en *Ajustes del Sistema → Apariencia*, y cambian en vivo.
+- **Barra rediseñada al estilo macOS Tahoe:** título suelto, cada grupo de controles en su propia cápsula de vidrio, más aire respecto a los botones de la ventana y alineada con ellos.
+- **Touch ID desde la primera vez:** en Macs con Touch ID, el permiso de administrador lo pide el propio macOS con la huella y la opción "Usar contraseña". No se guarda ninguna contraseña.
+- Diálogo de contraseña compacto, para Macs sin Touch ID.
+- Menú nativo: *Ver → Re-escanear (⌘R), Buscar (⌘F), Tema*. Copiar y pegar funciona en la búsqueda.
+- Ícono propio.
+- Instaladores armados y probados automáticamente en GitHub (Mac Apple Silicon, Mac Intel y Windows beta).
+
+## 1.2.0
+
+- Temas Liquid Glass (predeterminado) y Clásico, con la misma estructura.
+- Contraseña de administrador una vez por sesión.
+
+## 1.1.0
+
+- La contraseña se recuerda mientras la app está abierta.
+
+## 1.0.0
+
+- Primera versión: detecta plugins AU, VST2, VST3, CLAP y AAX, los agrupa por nombre y los desinstala con sus rastros (recibos del instalador, preferencias, cachés y carpetas de soporte). Todo va a la Papelera.
