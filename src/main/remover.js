@@ -88,18 +88,18 @@ const isAuthFailure = (stderr) => /incorrect password|sorry, try again|no passwo
 const isNotSudoer = (stderr) => /not in the sudoers|is not allowed to run sudo|may not run sudo/i.test(stderr);
 
 /** @returns 'sudo' | 'osascript' | 'cancelled' */
-async function ensureAdmin(askPassword, preferSystemDialog = false) {
+async function ensureAdmin(askPassword) {
   if (sessionPassword) return 'sudo';
-  // Mac con Touch ID: el diálogo del sistema ofrece la huella (y "Usar contraseña").
-  if (preferSystemDialog) return 'osascript';
   if (sudoUnavailable || typeof askPassword !== 'function') return 'osascript';
   let hint = '';
   for (let attempt = 0; attempt < 3; attempt++) {
     const pw = await askPassword(hint);
     if (pw == null) return 'cancelled';
     const r = await runWithInput(SUDO, ['-S', '-k', '-p', '', '/usr/bin/true'], pw + '\n');
+    // Avisa si la contraseña sirvió (para guardarla con Touch ID o borrar una guardada vieja)
+    if (typeof askPassword.onResult === 'function') askPassword.onResult(pw, r.ok);
     if (r.ok) {
-      sessionPassword = pw;
+      sessionPassword = pw; // queda en memoria: no se vuelve a pedir en esta sesión
       return 'sudo';
     }
     if (isNotSudoer(r.stderr)) { sudoUnavailable = true; return 'osascript'; }
@@ -108,8 +108,8 @@ async function ensureAdmin(askPassword, preferSystemDialog = false) {
   return 'cancelled';
 }
 
-async function elevatedMac(paths, pkgIds, askPassword, preferSystemDialog) {
-  const mode = await ensureAdmin(askPassword, preferSystemDialog);
+async function elevatedMac(paths, pkgIds, askPassword) {
+  const mode = await ensureAdmin(askPassword);
   if (mode === 'cancelled') return { cancelled: true };
 
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'plugin-uninstaller-'));
@@ -129,7 +129,7 @@ async function elevatedMac(paths, pkgIds, askPassword, preferSystemDialog) {
         // La contraseña cambió mientras la app estaba abierta: la olvidamos y volvemos a pedirla.
         forgetPassword();
         await fsp.rm(dir, { recursive: true, force: true });
-        return elevatedMac(paths, pkgIds, askPassword, preferSystemDialog);
+        return elevatedMac(paths, pkgIds, askPassword);
       }
       return { cancelled: false, error: r.ok ? '' : r.stderr.trim() };
     }
@@ -170,7 +170,7 @@ async function elevatedWin(paths) {
  * @param pkgIds  recibos a olvidar (macOS)
  * @param trashItem función de Electron shell.trashItem
  */
-async function removePaths({ paths, pkgIds = [] }, { trashItem, roots, askPassword, preferSystemDialog = false }) {
+async function removePaths({ paths, pkgIds = [] }, { trashItem, roots, askPassword }) {
   const results = [];
   const toRemove = [];
   const safe = [];
@@ -193,7 +193,7 @@ async function removePaths({ paths, pkgIds = [] }, { trashItem, roots, askPasswo
 
   let elevation = null;
   if (needAdmin.length || (process.platform === 'darwin' && pkgIds.length)) {
-    if (process.platform === 'darwin') elevation = await elevatedMac(needAdmin, pkgIds, askPassword, preferSystemDialog);
+    if (process.platform === 'darwin') elevation = await elevatedMac(needAdmin, pkgIds, askPassword);
     else if (process.platform === 'win32' && needAdmin.length) elevation = await elevatedWin(needAdmin);
     for (const p of needAdmin) {
       const gone = !existsNow(p);

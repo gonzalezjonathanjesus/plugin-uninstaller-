@@ -338,6 +338,9 @@ api.onPasswordRequest((req) => {
   $('pwHint').textContent = req.hint || '';
   $('pwInput').value = '';
   $('pwForm').classList.toggle('shake', !!req.hint);
+  $('pwNote').textContent = req.touchId
+    ? 'Solo esta vez: desde ahora alcanza con Touch ID, una vez cada vez que abras la app.'
+    : 'Se recuerda hasta que cierres la app.';
   $('pwModal').classList.remove('hidden');
   setTimeout(() => $('pwInput').focus(), 0);
 });

@@ -105,6 +105,10 @@ function buildMenu(theme = 'glass') {
         { type: 'separator' },
         { label: 'Tema Liquid Glass', type: 'radio', checked: theme === 'glass', click: () => sendMenu('theme', 'glass') },
         { label: 'Tema Clásico', type: 'radio', checked: theme === 'classic', click: () => sendMenu('theme', 'classic') },
+        ...(isMac ? [
+          { type: 'separator' },
+          { label: 'Olvidar contraseña guardada', click: () => { require('./touchid').clear(); forgetPassword(); } },
+        ] : []),
         { type: 'separator' },
         { role: 'togglefullscreen' },
       ],
@@ -144,17 +148,42 @@ ipcMain.handle('related', async (_e, groupId) => {
 /* Pedido de contraseña: el proceso principal le pide a la ventana que muestre el diálogo y espera la respuesta. */
 const pendingPasswords = new Map();
 let passwordSeq = 0;
-function canTouchID() {
-  try { return systemPreferences.canPromptTouchID(); } catch { return false; }
-}
-
-function askPasswordFrom(webContents) {
-  return (hint) => new Promise((resolve) => {
+function askRenderer(webContents, hint) {
+  return new Promise((resolve) => {
     if (webContents.isDestroyed()) { resolve(null); return; }
     const id = ++passwordSeq;
     pendingPasswords.set(id, resolve);
-    webContents.send('password:request', { id, hint: hint || '' });
+    const touch = isMac ? require('./touchid') : null;
+    webContents.send('password:request', { id, hint: hint || '', touchId: !!(touch && touch.available()) });
   });
+}
+
+/**
+ * Consigue la contraseña de administrador:
+ *  1) Touch ID, si hay una contraseña guardada (una vez por sesión: después queda en memoria).
+ *  2) Si no, el diálogo de la app. Si es correcta y la Mac tiene Touch ID, se guarda cifrada
+ *     para que la próxima sesión alcance con la huella.
+ */
+function askPasswordFrom(webContents) {
+  const touch = isMac ? require('./touchid') : null;
+  let last = null; // { password, fromTouch }
+  let triedTouch = false;
+  const ask = async (hint) => {
+    if (touch && !hint && !triedTouch && touch.hasStored()) {
+      triedTouch = true;
+      const pw = await touch.unlock();
+      if (pw) { last = { password: pw, fromTouch: true }; return pw; }
+    }
+    const pw = await askRenderer(webContents, hint);
+    last = pw ? { password: pw, fromTouch: false } : null;
+    return pw;
+  };
+  ask.onResult = (pw, ok) => {
+    if (!touch || !last || last.password !== pw) return;
+    if (last.fromTouch) { if (!ok) touch.clear(); return; } // la guardada ya no sirve
+    if (ok && touch.available()) touch.store(pw);
+  };
+  return ask;
 }
 
 ipcMain.on('password:response', (_e, msg) => {
@@ -175,8 +204,6 @@ ipcMain.handle('remove', async (e, payload) => {
     trashItem: (p) => shell.trashItem(p),
     roots: roots(),
     askPassword: askPasswordFrom(e.sender),
-    // Con Touch ID, el diálogo de administrador de macOS ofrece la huella directamente.
-    preferSystemDialog: isMac && canTouchID(),
   });
   for (const p of rejected) out.results.push({ path: p, ok: false, error: 'Ruta no autorizada.' });
 

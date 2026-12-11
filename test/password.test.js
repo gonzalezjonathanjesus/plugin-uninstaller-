@@ -55,11 +55,18 @@ test('usuario sin permisos de admin → diálogo del sistema', async () => {
   assert.strictEqual(asked, false, 'no vuelve a pedir la contraseña inútilmente');
 });
 
-test('con Touch ID usa el diálogo del sistema (huella) y nunca pide la contraseña propia', async () => {
+test('avisa si la contraseña sirvió (para guardarla con Touch ID) y luego no vuelve a pedir', async () => {
   const r = fresh();
-  let asked = false;
-  assert.strictEqual(await r.ensureAdmin(async () => { asked = true; return 'secreto'; }, true), 'osascript');
-  assert.strictEqual(asked, false);
+  const results = [];
+  const answers = ['mal', 'secreto'];
+  const ask = async () => answers.shift();
+  ask.onResult = (pw, ok) => results.push([pw, ok]);
+  assert.strictEqual(await r.ensureAdmin(ask), 'sudo');
+  assert.deepStrictEqual(results, [['mal', false], ['secreto', true]]);
+  let again = false;
+  const ask2 = async () => { again = true; return 'secreto'; };
+  assert.strictEqual(await r.ensureAdmin(ask2), 'sudo');
+  assert.strictEqual(again, false, 'en la misma sesión no pide nada (ni huella)');
 });
 
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));

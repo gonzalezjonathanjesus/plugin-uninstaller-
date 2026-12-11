@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.4.0
+
+- **Touch ID y una sola vez por sesión.** La primera vez escribís la contraseña de la Mac; la app la comprueba y la guarda cifrada en el Llavero. Desde ahí, cada vez que abrís la app, la primera desinstalación pide Touch ID y el resto de la sesión no pide nada más.
+- Si cambiás la contraseña de la Mac, la guardada se borra sola y se vuelve a pedir una vez.
+- Nuevo: *Ver → Olvidar contraseña guardada*.
+- Ya no se usa el diálogo de administrador de macOS, que pedía la contraseña en cada desinstalación.
+
 ## 1.3.3
 
 - Ventana principal más transparente en Liquid Glass: el velo sobre el material del sistema bajó de 10 % a 4 % en modo claro y de 14 % a 6 % en oscuro.

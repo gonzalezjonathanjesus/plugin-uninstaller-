@@ -47,7 +47,7 @@ Esto se traduce en una pantalla principal mínima (buscar → ver → ✕) y tod
 - **El botón destructivo es el único con color sólido** en el panel, para que sea claro qué hace cada acción.
 
 ### Permisos
-- **Con Touch ID:** el permiso lo pide el diálogo de macOS, que ofrece la huella desde la primera vez. La app no ve la contraseña.
+- **Con Touch ID:** la contraseña se escribe una sola vez y queda cifrada en el Llavero; en cada sesión, una huella. (El diálogo de administrador de macOS se descartó en la 1.4: pedía la contraseña en cada desinstalación).
 - **Sin Touch ID:** un diálogo propio, compacto como una alerta de macOS, y la contraseña se recuerda en memoria hasta cerrar la app.
 
 ## 4. Materiales por tema
