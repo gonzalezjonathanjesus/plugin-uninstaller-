@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.3.2
+
+- Al apuntar el botón de desinstalar, la cruz ahora se ve blanca sobre el círculo rojo (antes quedaba roja sobre rojo y desaparecía).
+
 ## 1.3.1
 
 - Paneles más legibles: el vidrio del panel es un poco más opaco y, mientras está abierto, todo lo de atrás se desenfoca.

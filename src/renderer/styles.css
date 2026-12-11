@@ -301,8 +301,13 @@ main::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 40%,
   transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 .row:hover .uninstall, .row:focus-visible .uninstall { color: var(--danger); }
-.uninstall:hover, .uninstall:focus-visible { background: var(--danger); color: #fff; border-color: transparent; transform: scale(1.06); }
-.uninstall:active { transform: scale(0.94); }
+/* Misma especificidad que ".row:hover .uninstall" y declarada después: la cruz queda blanca sobre el rojo */
+.row .uninstall:hover, .row .uninstall:focus-visible {
+  background: var(--danger); color: #fff; border-color: transparent;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--danger) 45%, transparent);
+  transform: scale(1.06);
+}
+.row .uninstall:active { transform: scale(0.94); }
 
 .detail { padding: 0 14px 10px 36px; }
 .paths { list-style: none; margin: 0; padding: 0; }
